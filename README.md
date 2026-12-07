@@ -115,6 +115,26 @@ Krankenkassen stehen zweimal im Katalog: `<kasse>-grund` (Gruppe `krankenkasse-g
 `krankenkasse-zusatz`). Der blosse Name der Kasse ist Suchbegriff der Grundversicherung. Die gesetzliche Frist der
 Grundversicherung steht einmal bei der Gruppe.
 
+## Kündigungsseiten
+
+Aus den Kündigungsangaben im Katalog entsteht pro Anbieter eine Seite für Suchmaschinen: Deutsch unter
+`kuendigen/<id>.html`, Englisch unter `en/cancel/<id>.html`, dazu je eine Übersicht, eine Seite für die Regel einer
+Gruppe (Grundversicherung), `sitemap.xml` und `robots.txt`. Alles erzeugt `tools/build_kuendigen.py`, die Seiten nie
+von Hand ändern.
+
+```sh
+python3 tools/build_kuendigen.py            # schreibt die Seiten neu
+python3 tools/build_kuendigen.py --check    # prüft nur, ob sie zum Katalog passen
+```
+
+* Auf den Seiten steht nur, was im Katalog mit `source` und `checkedOn` belegt ist. Anbieter ohne belegte Angaben
+  bekommen keine Seite. Texte rund um die Angaben stehen im Skript (`LANG`), auf Deutsch und Englisch.
+* Die Seiten hängen nur vom Katalog ab, nicht vom Datum: keine Termine, keine Preise, keine Kurse. Der wöchentliche
+  Kurs-Commit verändert sie nicht.
+* Nach jeder Änderung an `cancellation`, an einem Anbieternamen oder an einer Gruppe neu erzeugen und mit committen.
+* Keine Logos der Anbieter. Jede Seite sagt, dass Abonaut nicht zum Anbieter gehört.
+* Die Kennung eines Anbieters ist seine Adresse im Netz. Wird sie je geändert, bleibt die alte Seite als Weiterleitung.
+
 ## Termine
 
 `events` ist eine Liste von Terminen mit festem Datum, die Abos einer Gruppe oder einzelner Anbieter betreffen:
