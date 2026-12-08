@@ -5,8 +5,10 @@
 * `catalog/v1.json`: Anbieterkatalog mit Preisen und Wechselkursen. Die App lädt ihn von
   `https://abonaut.github.io/catalog/v1.json` (höchstens alle 12 Stunden) und
   hat eine mitgelieferte Kopie als Fallback.
-* `index.html`, `datenschutz.html`, `support.html`: Startseite, Datenschutz und Hilfe auf Deutsch. Übersetzungen in
-  `fr/`, `it/` und `en/` (gleiche Dateinamen). Bei Änderungen alle vier Sprachen nachführen.
+* `index.html`, `datenschutz.html`, `support.html`: Startseite, Datenschutz und Hilfe auf Deutsch. Englisch in `en/`
+  (gleiche Dateinamen). Bei Änderungen beide Sprachen nachführen. `fr/` und `it/` leiten seit Version 1.3 nur noch
+  auf Englisch weiter (Französisch und Italienisch entfernt, Arons Entscheid vom 4.12.2026), damit Links aus älteren
+  Versionen der App nicht ins Leere führen. Der Katalog behält seine Übersetzungen (Schema 1, nichts entfernen).
 * `tools/validate_catalog.py`: prüft den Katalog. Läuft auch automatisch bei jedem Push (GitHub Actions).
 * `tools/update_rates.py`: holt die Wechselkurse der EZB, läuft jeden Samstag automatisch.
 * `logos/v1.json`: Logo-Paket für die App (siehe unten).

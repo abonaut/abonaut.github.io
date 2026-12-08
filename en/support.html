@@ -25,13 +25,13 @@
     <summary>Where are my subscriptions stored?</summary>
     <p>On your iPhone and, if iCloud sync is turned on, in your private iCloud. That way they are the same on all your
     devices and are still there when you switch to a new iPhone. Abonaut needs no account and has no server for your
-    data. You turn syncing on or off under <em>Settings → iCloud</em>. You can additionally back up your
+    data. You turn syncing on or off under <em>Settings → iCloud and Export</em>. You can additionally back up your
     subscriptions with the export (see below).</p>
   </details>
 
   <details>
     <summary>How do I export my subscriptions?</summary>
-    <p>In Abonaut under <em>Settings → Export as CSV</em>. The file opens in Excel or Numbers
+    <p>In Abonaut under <em>Settings → iCloud and Export → Export as CSV</em>. The file opens in Excel or Numbers
     and can be saved to iCloud Drive, for example.</p>
   </details>
 
@@ -46,13 +46,13 @@
 
   <details>
     <summary>How do I add several subscriptions at once?</summary>
-    <p>In Abonaut, tap <em>+ → Several from Catalogue</em> and select all the providers you have.
-    Then check the next payment date and add them all together.</p>
+    <p>In Abonaut, tap <em>+ → Subscription Check</em> and select all the providers you have on each page.
+    At the end, check the next payment date and add them all together.</p>
   </details>
 
   <details>
     <summary>How do I add a second subscription of the same kind?</summary>
-    <p>Open the subscription and tap <em>Duplicate Subscription</em> at the bottom, or touch and hold the subscription in
+    <p>Open the subscription, tap <em>…</em> at the top right and then <em>Duplicate Subscription</em>, or touch and hold the subscription in
     the list and choose <em>Duplicate</em>. Abonaut copies the price, interval, payment day and category. The customer
     number, trial period and the names of the people you share with are not copied. Then adjust the name and price and
     save.</p>
@@ -60,7 +60,7 @@
 
   <details>
     <summary>Can Abonaut read a bill or a screenshot?</summary>
-    <p>Yes. Tap <em>+ → Bill or Screenshot</em>. Abonaut reads Swiss QR bills (with the camera, from a photo or a PDF),
+    <p>Yes. Tap <em>+ → From File or Photo</em>. Abonaut reads Swiss QR bills (with the camera, from a photo or a PDF),
     bills and email confirmations (as a screenshot, PDF or copied text) and the subscription list in your iPhone’s
     Settings. You’ll find it under <em>Settings → your name → Subscriptions</em>: take a screenshot there and choose it
     in Abonaut. One subscription found opens the form; several go into a list to review. If a price is missing, you
@@ -70,8 +70,7 @@
   <details>
     <summary>Can I send a bank statement or a bill straight to Abonaut?</summary>
     <p>Yes. In your e-banking, in Mail or in the Files app, tap <em>Share</em> on the file and choose Abonaut. Bank
-    statements (Excel, CSV, camt, ZIP or a PDF with many transactions) open the import; bills and images open adding
-    from a bill or screenshot. Abonaut reads the file on your iPhone and then deletes the copy.</p>
+    statements (Excel, CSV, camt, ZIP or a PDF with many transactions) open the import; bills and images open adding from a file or photo. Abonaut reads the file on your iPhone and then deletes the copy.</p>
   </details>
 
   <details>
@@ -83,39 +82,52 @@
   </details>
 
   <details>
-    <summary>What does the Budget tab show?</summary>
+    <summary>What does the budget show?</summary>
     <p>What’s left each month: your income (for example salary and 13th month salary, net) minus your subscriptions
     and fixed costs such as rent, taxes, leasing or childcare. Abonaut uses the dates payments are due: a tax bill in
-    March counts in March. Under <em>Coming months</em> you see when things get tight and, by tapping a month, every
-    income and expense. You add fixed costs in the Budget tab with <em>Add Fixed Cost</em>. Abonaut reminds you of them
-    like subscriptions, but they don’t count towards the subscription costs in the overview. Since version 1.2,
-    Settings are behind the gear at the top left of the overview.</p>
+    March counts in March. Under <em>Coming Months</em> you see when things get tight and, by tapping a month, every
+    income and expense. You set up the budget with <em>+ → Set Up Budget</em>, then the Budget tab shows
+    what’s free until your next payday and, below, what’s left this month. Without a regular salary, the tab shows the
+    month. Abonaut doesn’t know your account balance: the figure is right if you record your expenses. You add fixed costs with <em>+ → Budget → Add Fixed Cost</em>.
+    Abonaut reminds you of them like subscriptions, but they don’t count towards the subscription costs in the
+    overview. Since version 1.3, the <em>+</em> and the gear for Settings are on every tab.</p>
   </details>
 
   <details>
     <summary>How do I log expenses and set a budget?</summary>
-    <p>In the Budget tab, tap <em>Add Expense</em>, enter the amount and tap the category, for example Groceries or
-    Restaurant. That’s it, you can change the date and note if needed. Under <em>Set Budget</em> you decide how much
+    <p>Tap <em>+ → Add Expense</em>, enter the amount and tap the category, for example Groceries or
+    Restaurant. That’s it, you can change the date and note if needed. In the Budget tab, <em>Set Spending Limit</em> lets you decide how much
     you want to spend per month. Abonaut then shows how much is left and how much that is per day until the end of
-    the month. One overall budget is free, budgets per category and the <em>Budget</em> widget are part of Abonaut
-    Plus. Expenses count in the monthly balance, but not towards the cost of your subscriptions.</p>
+    the month. Abonaut suggests a limit based on your past spending. If you’ve added your salary
+    under Income, the limit can also run <em>payday to payday</em> instead of per calendar month. One overall limit is
+    free, limits per category, <em>Carry Over Remainder</em> (what’s left is added to the next period) and the
+    <em>Budget</em> widget are part of Abonaut Plus. Expenses count in the monthly balance, but not towards the cost of your subscriptions.</p>
   </details>
 
   <details>
-    <summary>How do I add expenses from a bank statement?</summary>
-    <p>Export the transactions since last time from your e-banking and tap <em>Add from Statement</em> in the Budget
-    tab. Abonaut puts each charge into a category. Anything that belongs to your subscriptions and fixed costs isn’t
-    counted twice. Transfers to your own accounts, cash withdrawals and the credit card bill are deselected. If you
-    choose a different category for a merchant, Abonaut remembers it for all of its transactions and for the next
-    import. Abonaut recognises transactions you’ve already added. At the top you see the check against your
+    <summary>Can Abonaut analyse my bank statement?</summary>
+    <p>Yes. In the Budget tab, tap <em>Analyse a Statement</em> and choose a file from your e-banking. You see income and expenses, where the money went, the biggest merchants and anything unusual, such as fees or double payments. It’s free. The statement stays on your iPhone, nothing is saved. Transfers to your own accounts and refunded purchases don’t count. If you choose several statements, the credit card bill doesn’t count, because its purchases are in the card statement.</p>
+  </details>
+
+  <details>
+    <summary>How do I add a bank statement to my budget?</summary>
+    <p>Export the transactions since last time from your e-banking and share the file with Abonaut (then
+    <em>Add to Budget</em>), or in the Budget tab tap your spending and then <em>Add Bank Statement</em>. Abonaut puts
+    each charge into a category. Anything that belongs to your subscriptions and fixed costs isn’t counted twice.
+    Transfers to your own accounts, cash withdrawals and the credit card bill don’t count as spending. Every
+    transaction you add is kept, income too. You find them under <em>Transactions</em>, with search and filters by
+    month, account, type and category. If you choose a different category for a merchant, Abonaut asks whether to
+    change its earlier transactions too and remembers it for the next import. Abonaut recognises transactions you’ve
+    already added. If your salary is in the statement, Abonaut suggests it as income, and with a balance in the
+    statement it knows your account balance. At the top you see the check against your
     subscriptions: a subscription that costs more than saved, one that hasn’t been charged for three payments, and
-    regular payments that aren’t in Abonaut yet. The check is free, also when you import subscriptions. Adding
-    expenses is part of Abonaut Plus.</p>
+    regular payments that aren’t in Abonaut yet. All of this is free. Without Abonaut Plus the
+    <em>Transactions</em> list shows the last three months; all of them stay saved.</p>
   </details>
 
   <details>
     <summary>How do savings goals work?</summary>
-    <p>In the Budget tab, under <em>Savings goals</em>, you set how much you want to save and by when, for example
+    <p>In the Savings tab under <em>More Ways to Save → Savings goals</em>, or with <em>+ → Budget → Add Savings Goal</em>, you set how much you want to save and by when, for example
     CHF 3,000 for a holiday by July. You add deposits yourself. With a date, Abonaut works out how much you need to put
     aside each month. What you save on subscriptions with Abonaut since creating the goal (cancelling, switching to
     something cheaper) goes into the goal, so you see how much sooner you reach it. You can turn this off for each
@@ -125,7 +137,7 @@
   <details>
     <summary>How do I find my subscriptions in my bank statement?</summary>
     <p>Export the last 12 months of transactions from your e-banking or bank app as Excel, CSV, camt.053 (XML) or PDF.
-    Credit card statements work too. Then tap <em>+ → From Statement</em> in Abonaut and choose the file.
+    Credit card statements work too. Then tap <em>+ → From File or Photo → From Files</em> in Abonaut and choose the file.
     Abonaut looks for payments that repeat regularly and shows them for you to choose. The file stays on your iPhone
     and isn’t saved.</p>
     <p>Abonaut reads ZIP files with statements directly. Save Excel files in the old format (.xls) and Numbers
@@ -146,7 +158,8 @@
   <details>
     <summary>Which notifications does Abonaut send?</summary>
     <p>Reminders before payments, before a trial ends and before a cancellation deadline. Plus Swiss dates such as the
-    basic health insurance deadline and announced prices, if they concern one of your subscriptions. The usage check
+    basic health insurance deadline and announced prices, if they concern one of your subscriptions. If you
+    have a spending limit, Abonaut tells you when 80 percent is used, and again at 100 percent. The usage check
     asks at most once a week whether you have used a subscription: touch and hold the notification and answer yes or
     no. After two noes, the Savings tab shows a suggestion. Each type can be turned off under <em>Settings →
     Reminders</em>, and the usage check also per subscription in the form.</p>
@@ -201,7 +214,7 @@
 
   <details>
     <summary>How do I create a cancellation letter?</summary>
-    <p>Open the subscription and tap <em>Create Cancellation Letter</em> at the bottom. Enter your name and address
+    <p>Open the subscription, tap <em>How to Cancel</em> under <em>Cancelling</em> and then <em>Create Cancellation Letter</em>. Enter your name and address
     once, check the provider’s address (Abonaut fills it in if it is known) and choose the date you are
     cancelling for and the language of the letter. The preview is for everyone, the PDF for printing and sending
     is part of Abonaut Plus. Sign the letter by hand and ideally send it by registered post. Abonaut sends
@@ -211,16 +224,17 @@
   <details>
     <summary>What is Abonaut Plus?</summary>
     <p>An optional subscription that supports Abonaut: no ads, all widgets for the Home and Lock Screen (the small
-    “Costs per Month” widget is free), adding expenses from bank statements, budgets per category, several savings
-    goals, the cancellation letter as PDF, custom categories, insights (costs for the next twelve months, most
-    expensive subscriptions, budget month by month, expenses by category and as CSV) and more app icons. Abonaut Plus
+    “Costs per Month” widget is free), more for your budget (end-of-month balance forecast, comparison with last
+    month, collections for a holiday or a move, split transactions, your own subcategories, carrying over what’s
+    left, budgets per category, all transactions instead of the last three months), several savings goals, the cancellation letter as PDF, custom categories, insights (costs for the next twelve months, most
+    expensive subscriptions, budget for the last six or twelve months, comparison with last year, expenses by category and as CSV) and more app icons. Abonaut Plus
     is available monthly or yearly. Everything else stays free, including the budget with income, fixed costs,
-    expenses logged by hand, one overall budget and one savings goal.</p>
+    expenses logged by hand, bank statements, one overall budget and one savings goal.</p>
   </details>
 
   <details>
     <summary>How do I cancel Abonaut Plus?</summary>
-    <p>In Abonaut under <em>Settings → Manage Subscription</em>, or in iOS under <em>Settings → [your name]
+    <p>In Abonaut under <em>Settings → Abonaut Plus → Manage Subscription</em>, or in iOS under <em>Settings → [your name]
     → Subscriptions</em>. Cancel at least 24 hours before renewal. Abonaut Plus stays active until the end of the
     paid period. Custom categories are kept.</p>
   </details>
@@ -233,13 +247,13 @@
 
   <details>
     <summary>How do I change my ad consent?</summary>
-    <p>In Abonaut under <em>Settings → Change Ad Consent</em>. You manage tracking in iOS under
+    <p>In Abonaut under <em>Settings → Privacy and Ads → Change Ad Consent</em>. You manage tracking in iOS under
     <em>Settings → Privacy &amp; Security → Tracking</em>. More in the <a href="datenschutz.html">privacy policy</a>.</p>
   </details>
 
   <footer>
     <nav><a href="./">Home</a><a href="datenschutz.html">Privacy</a></nav>
-    <nav class="languages"><a href="../support.html">Deutsch</a><a href="../fr/support.html">Français</a><a href="../it/support.html">Italiano</a><a href="support.html">English</a></nav>
+    <nav class="languages"><a href="../support.html">Deutsch</a><a href="support.html">English</a></nav>
   </footer>
 </main>
 </body>
