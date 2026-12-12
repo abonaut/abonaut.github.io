@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "updatedAt": "2026-11-22",
   "exchangeRates": {
-    "date": "2026-12-04",
+    "date": "2026-12-11",
     "ratesToCHF": {
-      "EUR": "0.9223",
-      "USD": "0.8539"
+      "EUR": "0.9297",
+      "USD": "0.8592"
     }
   },
   "logos": {
