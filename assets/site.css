@@ -43,3 +43,31 @@ footer { margin-top: 3rem; font-size: 0.9rem; color: var(--muted); }
 nav a { margin-right: 1rem; }
 
 footer nav.languages { margin-top: 0.5rem; font-size: 0.9em; opacity: 0.8; }
+
+/* Kündigungsseiten (tools/build_kuendigen.py) und Knopf zum App Store */
+.lead { font-size: 1.1rem; }
+.small { font-size: 0.85rem; }
+.crumbs { font-size: 0.9rem; color: var(--muted); margin: 0 0 1rem; }
+.card h2 { margin-top: 0; }
+dl.facts { margin: 0; }
+dl.facts dt { font-size: 0.85rem; color: var(--muted); margin-top: 0.75rem; }
+dl.facts dt:first-child { margin-top: 0; }
+dl.facts dd { margin: 0; }
+.button {
+  display: inline-block;
+  background: #c2350f;
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 600;
+  padding: 0.6rem 1.1rem;
+  border-radius: 999px;
+}
+@media (prefers-color-scheme: dark) {
+  .button { background: #d2401a; }
+}
+ul.links { list-style: none; padding: 0; columns: 2; column-gap: 2rem; }
+ul.links li { padding: 0.2rem 0; break-inside: avoid; }
+ul.links.single { columns: 1; }
+@media (max-width: 30rem) {
+  ul.links { columns: 1; }
+}
