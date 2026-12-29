@@ -51,9 +51,13 @@ und Anbieter des Abos. Der längste Begriff gewinnt ("coop mobile" vor "coop").
   Das Skript holt das App-Symbol von der Website (oder über den Favicon-Dienst von Google) und wählt das grösste
   Bild ab 96 Pixel. `contact.html` im Ordner zeigt die Auswahl. Passt sie, mit `--apply` übernehmen.
   Findet das Skript nichts, eignen sich Logos von Wikimedia Commons (Quelle in `sources.json` angeben).
-* Paket bauen (auf einem Mac): `python3 -I tools/build_logos.py`. Das Skript trägt die neue Version im Katalog ein
+* **Zwei Pakete (seit 29.12.2026):** `logos/v2.json` (Katalog-Block `logosLarge`, App ab 1.4) mit 505 Logos, 256 Pixel, WebP
+  im Feld `image`. `logos/v1.json` (Block `logos`, App bis 1.3.1) bleibt mit 144 Pixel und PNG, damit ältere Versionen nicht
+  neu laden. Marken mit `"since": 2` und Bilder unter `large` in `sources.json` stehen nur im grossen Paket.
+* Keine Symbole aus dem App Store nehmen: Apples Bedingungen erlauben sie nur, um die App selbst zu bewerben.
+* Paket bauen (auf einem Mac, mit Pillow): `python3 -I tools/build_logos.py`, das kleine zusätzlich mit `--v1`. Das Skript trägt die neue Version im Katalog ein
   und setzt `updatedAt` auf heute.
-* Logo entfernen (zum Beispiel auf Wunsch eines Anbieters): Eintrag aus `logos/sources.json` löschen, Paket bauen,
+* Logo entfernen (zum Beispiel auf Wunsch eines Anbieters): Eintrag aus `logos/sources.json` löschen, beide Pakete bauen (`--v1`),
   committen. Ein App-Update ist nicht nötig.
 * Bewusst ohne Logo: Apple TV, Apple Music und iCloud+ (Apple erlaubt Dritten das Apple-Logo nicht).
 * Die Logos sind Marken der jeweiligen Anbieter. Sie zeigen nur, um welchen Dienst es geht.

@@ -6,7 +6,9 @@ Aufruf (auf einem Mac, braucht sips):
 
 Quellen pro Marke: apple-touch-icon und Symbole aus dem HTML der Website, /apple-touch-icon.png und der
 Favicon-Dienst von Google (liefert die echte Grösse, nichts hochgerechnet). Gewählt wird das grösste fast quadratische
-Bild ab 96 Pixel, Symbole der Website vor Google. Ergebnis: <Arbeitsordner>/picked/<id>.<endung> und picked.json.
+Bild ab 96 Pixel (mehr als 512 zählt nicht mehr), Symbole der Website vor Google. SVG-Symbole der Website werden mit
+tools/render_svg.swift in 512 Pixel gezeichnet und zählen nur, wenn sonst nichts ab 256 Pixel da ist: Sie sind oft
+einfarbige Zeichen statt des Symbols. Nie Bilder aus dem App Store: Apple erlaubt sie nur, um die App zu bewerben. Ergebnis: <Arbeitsordner>/picked/<id>.<endung> und picked.json.
 
 Vor --apply die Auswahl ansehen (contact.html im Arbeitsordner). --apply übernimmt nur Marken, die noch nicht in
 logos/sources.json stehen, ausser mit --replace. Die Dateien sind fremde Daten: nie ausführen, nur als Bild öffnen.
@@ -53,7 +55,7 @@ class IconLinks(HTMLParser):
 
 def get(url):
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept-Language": "de-CH,de;q=0.9"})
-    with urllib.request.urlopen(request, timeout=15) as response:
+    with urllib.request.urlopen(request, timeout=8) as response:
         try:
             data = response.read(MAX_BYTES + 1)
         except http.client.IncompleteRead as error:
@@ -73,6 +75,8 @@ def image_type(data):
         return "ico"
     if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
         return "webp"
+    if b"<svg" in data[:4000].lower():
+        return "svg"
     return None
 
 
@@ -146,6 +150,17 @@ def dimensions(path):
     return (int(sizes[0]), int(sizes[1])) if len(sizes) == 2 else (0, 0)
 
 
+def render_svg(path, work):
+    """SVG in ein PNG mit 512 Pixeln, mit durchsichtigem Grund. None, wenn es nicht geht."""
+    target = path + ".png"
+    tool = os.path.join(work, "render_svg")
+    try:
+        done = subprocess.run([tool, path, target], capture_output=True, timeout=10).returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return target if done and os.path.isfile(target) else None
+
+
 def fetch(identifier, site, work):
     folder = os.path.join(work, "candidates", identifier)
     shutil.rmtree(folder, ignore_errors=True)
@@ -162,11 +177,17 @@ def fetch(identifier, site, work):
         path = os.path.join(folder, f"{index}.{extension}")
         with open(path, "wb") as file:
             file.write(data)
+        is_vector = extension == "svg"
+        if is_vector:
+            path = render_svg(path, work)
+            if path is None:
+                continue
         width, height = dimensions(path)
         side = min(width, height)
         if side < MIN_PIXELS or max(width, height) > side * 1.25:
             continue
-        score = (min(side, 180), priority)
+        # Gezeichnete SVG zählen wie 200 Pixel: besser als die üblichen 180, schlechter als ein echtes Symbol ab 256.
+        score = (200 if is_vector else min(side, 512), priority)
         if best is None or score > best[0]:
             best = (score, path, url, width)
     if best is None:
@@ -180,9 +201,11 @@ def fetch(identifier, site, work):
 
 def search(work, wanted):
     os.makedirs(os.path.join(work, "picked"), exist_ok=True)
+    subprocess.run(["swiftc", "-O", os.path.join(ROOT, "tools", "render_svg.swift"), "-o", os.path.join(work, "render_svg")],
+                   check=True)
     jobs = [(identifier, site) for identifier, site in targets() if not wanted or identifier in wanted]
     results = {}
-    with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=24) as pool:
         for identifier, result in pool.map(lambda job: fetch(job[0], job[1], work), jobs):
             results[identifier] = result
             print(f"{identifier}: {result['pixels']} px  {result['source']}" if result else f"{identifier}: nichts Brauchbares")

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-22",
+  "updatedAt": "2026-12-29",
   "exchangeRates": {
     "date": "2026-12-11",
     "ratesToCHF": {
@@ -11,6 +11,10 @@
   "logos": {
     "version": "9aa0a0944d3e",
     "path": "logos/v1.json"
+  },
+  "logosLarge": {
+    "version": "0e3070333b50",
+    "path": "logos/v2.json"
   },
   "groups": [
     { "id": "video", "name": "Video-Streaming", "alternatives": false, "redundantIfMultiple": false, "nameI18n": {"fr": "Streaming vidéo", "it": "Streaming video", "en": "Video streaming"} },
