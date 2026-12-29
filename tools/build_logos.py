@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
-"""Baut das Logo-Paket logos/v1.json aus logos/src und trägt die Version im Katalog ein.
+"""Baut die Logo-Pakete aus logos/src und trägt ihre Versionen im Katalog ein.
 
-Aufruf (auf einem Mac, braucht das Programm sips): python3 -I tools/build_logos.py
+Aufruf (auf einem Mac, braucht das Programm sips und Pillow): python3 -I tools/build_logos.py [--v1]
+
+Es gibt zwei Pakete, damit ältere Versionen der App nicht neu laden müssen:
+* logos/v2.json (Katalog-Block "logosLarge", App ab 1.4): alle Marken, 256 Pixel, WebP, Feld "image". Wird immer gebaut.
+* logos/v1.json (Katalog-Block "logos", App bis 1.3.1): 144 Pixel, PNG, ohne Marken mit "since": 2. Nur mit --v1, zum
+  Beispiel wenn ein Anbieter sein Logo entfernt haben will. Das Weitere beschreibt dieses Paket.
 
 Ablauf:
 1. Für jeden Eintrag in logos/sources.json die Datei aus logos/src in PNG umwandeln, bei Bedarf mit weissem
@@ -19,6 +24,7 @@ committen. Die App übernimmt das neue Paket ohne App-Update.
 import base64
 import datetime
 import hashlib
+import io
 import json
 import os
 import re
@@ -33,7 +39,10 @@ BRANDS = os.path.join(ROOT, "logos", "brands.json")
 PACKAGE = os.path.join(ROOT, "logos", "v1.json")
 PACKAGE_PATH = "logos/v1.json"
 CATALOG = os.path.join(ROOT, "catalog", "v1.json")
+LARGE_PACKAGE = os.path.join(ROOT, "logos", "v2.json")
+LARGE_PACKAGE_PATH = "logos/v2.json"
 MAX_PIXELS = 144
+LARGE_PIXELS = 256
 MAX_BYTES = 80_000
 
 
@@ -68,11 +77,28 @@ def prepare(source, padding, work_dir, identifier):
     return data
 
 
-def update_catalog(version):
+def prepare_large(source, padding):
+    """256 Pixel, quadratisch auf weissem Grund, als WebP. Kleinere Bilder bleiben, wie sie sind."""
+    from PIL import Image  # Nur hier nötig.
+    image = Image.open(source)
+    if source.endswith(".ico"):
+        image.size = max(image.info["sizes"])
+    image = image.convert("RGBA")
+    side = round(max(image.size) * (1 + 2 * padding))
+    square = Image.new("RGBA", (side, side), (255, 255, 255, 255))
+    square.alpha_composite(image, ((side - image.width) // 2, (side - image.height) // 2))
+    if side > LARGE_PIXELS:
+        square = square.resize((LARGE_PIXELS, LARGE_PIXELS), Image.LANCZOS)
+    output = io.BytesIO()
+    square.convert("RGB").save(output, "WEBP", quality=90, method=6)
+    return output.getvalue()
+
+
+def update_catalog(version, key="logos", path=PACKAGE_PATH):
     with open(CATALOG, encoding="utf-8") as file:
         text = file.read()
-    block = f'  "logos": {{\n    "version": "{version}",\n    "path": "{PACKAGE_PATH}"\n  }},\n'
-    existing = re.search(r'  "logos": \{\n.*?\n  \},\n', text, flags=re.DOTALL)
+    block = f'  "{key}": {{\n    "version": "{version}",\n    "path": "{path}"\n  }},\n'
+    existing = re.search('  "' + key + r'": \{\n.*?\n  \},\n', text, flags=re.DOTALL)
     if existing:
         if existing.group(0) == block:
             return False
@@ -100,7 +126,18 @@ def normalized_terms(terms):
     return result
 
 
+def write_package(entries, path):
+    # Eine Zeile pro Logo, damit Änderungen im Git-Verlauf lesbar bleiben.
+    lines = ["    " + json.dumps(entry, ensure_ascii=False, separators=(", ", ": ")) for entry in entries]
+    package = '{\n  "schemaVersion": 1,\n  "logos": [\n' + ",\n".join(lines) + "\n  ]\n}\n"
+    json.loads(package)
+    with open(path, "w", encoding="utf-8") as file:
+        file.write(package)
+    return hashlib.sha256(package.encode("utf-8")).hexdigest()[:12], len(package)
+
+
 def main():
+    with_small = "--v1" in sys.argv[1:]
     with open(SOURCES, encoding="utf-8") as file:
         sources = {key: value for key, value in json.load(file).items() if not key.startswith("_")}
     with open(CATALOG, encoding="utf-8") as file:
@@ -115,14 +152,10 @@ def main():
     if unknown:
         sys.exit(f"Unbekannte IDs in logos/sources.json: {', '.join(unknown)}")
 
-    entries = []
+    small, large = [], []
     with tempfile.TemporaryDirectory() as work_dir:
         for identifier in sorted(sources):
             entry = sources[identifier]
-            source = os.path.join(SOURCE_DIR, entry["file"])
-            if not os.path.isfile(source):
-                sys.exit(f"{identifier}: Datei fehlt: logos/src/{entry['file']}")
-            data = prepare(source, float(entry.get("padding", 0)), work_dir, identifier)
             if identifier in providers:
                 provider = providers[identifier]
                 name, terms = provider["name"], normalized_terms(provider["searchTerms"] + [provider["name"]])
@@ -130,21 +163,27 @@ def main():
                 brand = brands[identifier]
                 # Nur die Begriffe aus brands.json: Namen wie "Max" oder "Calm" wären als Suchbegriff zu allgemein.
                 name, terms = brand["name"], normalized_terms(brand["terms"])
-            entries.append({"id": identifier, "name": name, "terms": terms,
-                            "png": base64.b64encode(data).decode("ascii")})
+            best = entry.get("large", entry)
+            for variant in (entry, best):
+                if not os.path.isfile(os.path.join(SOURCE_DIR, variant["file"])):
+                    sys.exit(f"{identifier}: Datei fehlt: logos/src/{variant['file']}")
+            data = prepare_large(os.path.join(SOURCE_DIR, best["file"]), float(best.get("padding", 0)))
+            if len(data) > MAX_BYTES:
+                sys.exit(f"{identifier}: {len(data)} Bytes, höchstens {MAX_BYTES}")
+            large.append({"id": identifier, "name": name, "terms": terms, "image": base64.b64encode(data).decode("ascii")})
+            if with_small and brands.get(identifier, {}).get("since", 1) == 1:
+                data = prepare(os.path.join(SOURCE_DIR, entry["file"]), float(entry.get("padding", 0)), work_dir, identifier)
+                small.append({"id": identifier, "name": name, "terms": terms, "png": base64.b64encode(data).decode("ascii")})
 
-    # Eine Zeile pro Logo, damit Änderungen im Git-Verlauf lesbar bleiben.
-    lines = ["    " + json.dumps(entry, ensure_ascii=False, separators=(", ", ": ")) for entry in entries]
-    package = '{\n  "schemaVersion": 1,\n  "logos": [\n' + ",\n".join(lines) + "\n  ]\n}\n"
-    json.loads(package)
-    with open(PACKAGE, "w", encoding="utf-8") as file:
-        file.write(package)
-
-    version = hashlib.sha256(package.encode("utf-8")).hexdigest()[:12]
-    changed = update_catalog(version)
+    if with_small:
+        version, size = write_package(small, PACKAGE)
+        update_catalog(version)
+        print(f"{len(small)} Logos, {size // 1024} KB, Version {version} ({PACKAGE_PATH})")
+    version, size = write_package(large, LARGE_PACKAGE)
+    changed = update_catalog(version, "logosLarge", LARGE_PACKAGE_PATH)
+    print(f"{len(large)} Logos, {size // 1024} KB, Version {version} ({LARGE_PACKAGE_PATH})"
+          + (", Katalog nachgeführt" if changed else ", unverändert"))
     missing = sorted(set(providers) - set(sources))
-    print(f"\n{len(entries)} Logos, {len(package) // 1024} KB, Version {version}"
-          + (" (Katalog nachgeführt)" if changed else " (unverändert)"))
     print(f"Katalog-Anbieter ohne Logo (Monogramm): {', '.join(missing)}")
 
 

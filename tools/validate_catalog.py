@@ -391,22 +391,23 @@ def validate(catalog):
             if "priceChange" in plan:
                 issues += validate_price_change(plan["priceChange"], plid)
     issues += validate_events(catalog, group_ids, provider_ids)
-    issues += validate_logos(catalog, seen)
+    issues += validate_logos(catalog, seen, "logos", "png")
+    issues += validate_logos(catalog, seen, "logosLarge", "image")
     return issues
 
 
-def validate_logos(catalog, ids):
-    """Der Block logos und das Paket daneben: gültige Version, Pfad, nur bekannte Anbieter, PNG-Daten."""
-    logos = catalog.get("logos")
+def validate_logos(catalog, ids, key, field):
+    """Der Block logos bzw. logosLarge und das Paket daneben: gültige Version, Pfad, nur bekannte Anbieter, Bilddaten."""
+    logos = catalog.get(key)
     if logos is None:
         return []
     issues = []
     version = str(logos.get("version", ""))
     path = str(logos.get("path", ""))
     if not LOGO_VERSION.match(version):
-        issues.append("logos.version ungültig")
+        issues.append(f"{key}.version ungültig")
     if not LOGO_PATH.match(path):
-        issues.append("logos.path muss wie logos/v1.json aussehen")
+        issues.append(f"{key}.path muss wie logos/v1.json aussehen")
         return issues
     package_file = os.path.join(SITE_ROOT, path)
     if not os.path.isfile(package_file):
@@ -414,7 +415,7 @@ def validate_logos(catalog, ids):
     with open(package_file, encoding="utf-8") as file:
         text = file.read()
     if hashlib.sha256(text.encode("utf-8")).hexdigest()[:12] != version:
-        issues.append("logos.version passt nicht zum Paket (tools/build_logos.py ausführen)")
+        issues.append(f"{key}.version passt nicht zum Paket (tools/build_logos.py ausführen)")
     package = json.loads(text)
     if package.get("schemaVersion") != 1:
         issues.append("Logo-Paket: schemaVersion muss 1 sein")
@@ -437,12 +438,14 @@ def validate_logos(catalog, ids):
         if not terms or any(term != term.lower() for term in terms):
             issues.append(f"Logo {identifier}: Suchbegriffe fehlen oder sind nicht klein geschrieben")
         try:
-            png = base64.b64decode(entry.get("png", ""), validate=True)
+            png = base64.b64decode(entry.get(field, ""), validate=True)
         except ValueError:
             issues.append(f"Logo {identifier}: kein gültiges Base64")
             continue
-        if not png.startswith(b"\x89PNG") or len(png) > 80_000:
-            issues.append(f"Logo {identifier}: kein PNG oder grösser als 80 KB")
+        # Version 1.3.1 und älter liest nur PNG, das grosse Paket darf WebP enthalten.
+        is_webp = field == "image" and png[:4] == b"RIFF" and png[8:12] == b"WEBP"
+        if not (png.startswith(b"\x89PNG") or is_webp) or len(png) > 80_000:
+            issues.append(f"Logo {identifier}: falsches Format oder grösser als 80 KB")
     return issues
 
 
